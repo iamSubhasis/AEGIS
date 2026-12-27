@@ -104,6 +104,61 @@ class TestFinance(unittest.TestCase):
             11268.25,
             places=2
         )
+    def test_unsupported_input_types(self):
+        for value in ("10000", None, True, [], {}):
+            with self.assertRaises(ValueError):
+                future_value(value, 8, 5)
+
+    def test_very_small_interest_rate(self):
+        result = recurring_contribution(1000, 1e-12, 5)
+        self.assertAlmostEqual(result, 60000, places=6)
+
+    def test_fractional_year_contribution(self):
+        result = recurring_contribution(1000, 0, 0.5)
+        self.assertEqual(result, 6000)
+
+    def test_negative_contribution_return(self):
+        result = recurring_contribution(1000, -12, 1)
+        self.assertAlmostEqual(result, 11361.51, places=2)
+
+    def test_zero_contribution(self):
+        self.assertEqual(recurring_contribution(0, 8, 5), 0)
+
+    def test_zero_contribution_duration(self):
+        self.assertEqual(recurring_contribution(1000, 8, 0), 0)
+
+    def test_deflation(self):
+        self.assertAlmostEqual(
+            inflation_adjusted_value(10000, -5, 1),
+            10526.32,
+            places=2
+        )
+
+    def test_future_present_value_consistency(self):
+        for frequency in (1, 4, 12, 365):
+            fv = future_value(10000, 8, 5, frequency)
+            pv = present_value(fv, 8, 5, frequency)
+            self.assertAlmostEqual(pv, 10000, places=6)
+
+    def test_future_value_overflow(self):
+        with self.assertRaises(ValueError):
+            future_value(10000, 100, 10000)
+
+    def test_simple_interest_overflow(self):
+        with self.assertRaises(ValueError):
+            simple_interest(1e308, 100, 100)
+
+    def test_recurring_contribution_overflow(self):
+        with self.assertRaises(ValueError):
+            recurring_contribution(1000, 100, 10000)
+
+    def test_present_value_underflow(self):
+        with self.assertRaises(ValueError):
+            present_value(10000, -99, 10000)
+
+    def test_extremely_large_integer(self):
+        with self.assertRaises(ValueError):
+            future_value(10**1000, 8, 5)
 
 
 if __name__ == "__main__":
