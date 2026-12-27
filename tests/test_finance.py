@@ -53,5 +53,58 @@ class TestFinance(unittest.TestCase):
             validate_inputs(-10000, 8, 5)
 
 
+    def test_negative_principal(self):
+        with self.assertRaises(ValueError):
+            future_value(-10000, 8, 5)
+
+    def test_negative_duration(self):
+        with self.assertRaises(ValueError):
+            present_value(10000, 8, -5)
+
+    def test_invalid_frequency(self):
+        for frequency in (0, -1, 1.5):
+            with self.assertRaises(ValueError):
+                compound_interest(10000, 8, 5, frequency)
+
+    def test_invalid_rate(self):
+        with self.assertRaises(ValueError):
+            future_value(10000, -100, 5)
+
+    def test_invalid_inflation(self):
+        with self.assertRaises(ValueError):
+            real_return(8, -100)
+
+    def test_non_finite_inputs(self):
+        for value in (float("nan"), float("inf"), float("-inf")):
+            with self.assertRaises(ValueError):
+                future_value(value, 8, 5)
+
+    def test_zero_duration(self):
+        self.assertEqual(future_value(10000, 8, 0), 10000)
+
+    def test_zero_principal(self):
+        self.assertEqual(future_value(0, 8, 5), 0)
+
+    def test_negative_return(self):
+        self.assertAlmostEqual(
+            future_value(10000, -10, 2), 8100, places=2
+        )
+
+    def test_fractional_growth_duration(self):
+        with self.assertRaises(ValueError):
+            investment_growth(10000, 8, 2.5)
+
+    def test_fractional_contribution_period(self):
+        with self.assertRaises(ValueError):
+            recurring_contribution(1000, 8, 0.1, 12)
+
+    def test_monthly_compounding(self):
+        self.assertAlmostEqual(
+            future_value(10000, 12, 1, 12),
+            11268.25,
+            places=2
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
