@@ -47,7 +47,7 @@ operation = st.sidebar.radio(
 )
 
 st.sidebar.divider()
-st.sidebar.caption("AEGIS | V0.1 Development")
+st.sidebar.caption("AEGIS | V0.1.0")
 
 st.header(operation)
 
@@ -79,6 +79,7 @@ def duration_input(whole=False):
         return st.number_input(
             "Duration (years)",
             min_value=0,
+            max_value=100,
             value=5,
             step=1
         )
@@ -89,7 +90,6 @@ def duration_input(whole=False):
         value=5.0,
         step=0.5
     )
-
 
 def frequency_input(label="Compounding frequency", default=1):
     return st.number_input(
@@ -157,7 +157,7 @@ with input_col:
 
         calculate = st.form_submit_button(
             "Calculate",
-            use_container_width=True
+            width="stretch"
         )
 
 
@@ -356,7 +356,7 @@ with result_col:
 
                 st.altair_chart(
                     chart,
-                    use_container_width=True
+                    width="stretch"
                 )
 
                 # ANNUAL FINANCIAL RECORDS
@@ -366,7 +366,7 @@ with result_col:
                 st.dataframe(
                     df.round(2),
                     hide_index=True,
-                    use_container_width=True
+                    width="stretch"
                 )
 
                 # CSV EXPORT
