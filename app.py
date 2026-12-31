@@ -1,4 +1,7 @@
+
 import streamlit as st
+import pandas as pd
+import altair as alt
 
 from finance import (
     simple_interest,
@@ -11,6 +14,9 @@ from finance import (
     investment_growth
 )
 
+
+# PAGE CONFIGURATION
+
 st.set_page_config(
     page_title="AEGIS | Financial Intelligence",
     layout="wide",
@@ -20,6 +26,9 @@ st.set_page_config(
 st.title("AEGIS")
 st.caption("Financial Risk Intelligence & Optimization Platform")
 st.divider()
+
+
+# SIDEBAR NAVIGATION
 
 st.sidebar.title("Financial Engine")
 
@@ -44,6 +53,8 @@ st.header(operation)
 
 input_col, result_col = st.columns(2, gap="large")
 
+
+# REUSABLE INPUT FUNCTIONS
 
 def amount_input(label="Principal amount"):
     return st.number_input(
@@ -98,6 +109,8 @@ def inflation_input():
     )
 
 
+# INPUT PANEL
+
 with input_col:
     st.subheader("Input Parameters")
 
@@ -148,6 +161,8 @@ with input_col:
         )
 
 
+# RESULTS PANEL
+
 with result_col:
     st.subheader("Financial Results")
 
@@ -156,70 +171,222 @@ with result_col:
 
     else:
         try:
+
+            # SIMPLE INTEREST
+
             if operation == "Simple Interest":
                 result = simple_interest(p, r, t)
 
-                st.metric("Interest earned", f"{result:,.2f}")
-                st.metric("Final amount", f"{p + result:,.2f}")
+                st.metric(
+                    "Interest earned",
+                    f"{result:,.2f}"
+                )
+
+                st.metric(
+                    "Final amount",
+                    f"{p + result:,.2f}"
+                )
+
+            # COMPOUND INTEREST
 
             elif operation == "Compound Interest":
                 result = compound_interest(p, r, t, n)
 
-                st.metric("Interest earned", f"{result:,.2f}")
-                st.metric("Final amount", f"{p + result:,.2f}")
+                st.metric(
+                    "Interest earned",
+                    f"{result:,.2f}"
+                )
+
+                st.metric(
+                    "Final amount",
+                    f"{p + result:,.2f}"
+                )
+
+            # FUTURE VALUE
 
             elif operation == "Future Value":
                 result = future_value(p, r, t, n)
 
-                st.metric("Future value", f"{result:,.2f}")
+                st.metric(
+                    "Future value",
+                    f"{result:,.2f}"
+                )
+
+            # PRESENT VALUE
 
             elif operation == "Present Value":
                 result = present_value(p, r, t, n)
 
-                st.metric("Present value", f"{result:,.2f}")
+                st.metric(
+                    "Present value",
+                    f"{result:,.2f}"
+                )
+
+            # INFLATION-ADJUSTED VALUE
 
             elif operation == "Inflation-Adjusted Value":
                 result = inflation_adjusted_value(p, i, t)
 
-                st.metric("Purchasing power", f"{result:,.2f}")
+                st.metric(
+                    "Purchasing power",
+                    f"{result:,.2f}"
+                )
+
+            # REAL RETURN
 
             elif operation == "Real Return":
                 result = real_return(r, i)
 
-                st.metric("Real annual return", f"{result:.2f}%")
+                st.metric(
+                    "Real annual return",
+                    f"{result:.2f}%"
+                )
+
+            # RECURRING CONTRIBUTION
 
             elif operation == "Recurring Contribution":
                 result = recurring_contribution(p, r, t, n)
-                total = p * round(t * n)
 
-                st.metric("Total contributions", f"{total:,.2f}")
-                st.metric("Investment earnings", f"{result - total:,.2f}")
-                st.metric("Final value", f"{result:,.2f}")
+                total = p * round(t * n)
+                earnings = result - total
+
+                st.metric(
+                    "Total contributions",
+                    f"{total:,.2f}"
+                )
+
+                st.metric(
+                    "Investment earnings",
+                    f"{earnings:,.2f}"
+                )
+
+                st.metric(
+                    "Final value",
+                    f"{result:,.2f}"
+                )
+
+            # INVESTMENT GROWTH
 
             elif operation == "Investment Growth":
                 growth = investment_growth(p, r, t, i, n)
 
-                st.metric(
-                    "Final nominal value",
-                    f"{growth[-1]['nominal']:,.2f}"
+                df = pd.DataFrame(growth)
+
+                final_nominal = growth[-1]["nominal"]
+                final_real = growth[-1]["real"]
+
+                earnings = final_nominal - p
+                inflation_impact = final_nominal - final_real
+
+                metric_col1, metric_col2 = st.columns(2)
+
+                with metric_col1:
+                    st.metric(
+                        "Final nominal value",
+                        f"{final_nominal:,.2f}"
+                    )
+
+                    st.metric(
+                        "Investment earnings",
+                        f"{earnings:,.2f}"
+                    )
+
+                with metric_col2:
+                    st.metric(
+                        "Final real value",
+                        f"{final_real:,.2f}"
+                    )
+
+                    st.metric(
+                        "Inflation impact",
+                        f"{inflation_impact:,.2f}"
+                    )
+
+                st.divider()
+
+                # INVESTMENT GROWTH CHART
+
+                st.subheader("Investment Growth Analysis")
+
+                chart_data = df.melt(
+                    id_vars=["year"],
+                    value_vars=["nominal", "real"],
+                    var_name="value_type",
+                    value_name="amount"
                 )
 
-                st.metric(
-                    "Final real value",
-                    f"{growth[-1]['real']:,.2f}"
+                chart = alt.Chart(chart_data).mark_line(
+                    point=True,
+                    strokeWidth=3
+                ).encode(
+                    x=alt.X(
+                        "year:Q",
+                        title="Investment Year"
+                    ),
+                    y=alt.Y(
+                        "amount:Q",
+                        title="Investment Value"
+                    ),
+                    color=alt.Color(
+                        "value_type:N",
+                        title="Value Type",
+                        scale=alt.Scale(
+                            domain=["nominal", "real"],
+                            range=["#38BDF8", "#F59E0B"]
+                        )
+                    ),
+                    tooltip=[
+                        alt.Tooltip(
+                            "year:Q",
+                            title="Year"
+                        ),
+                        alt.Tooltip(
+                            "value_type:N",
+                            title="Type"
+                        ),
+                        alt.Tooltip(
+                            "amount:Q",
+                            title="Value",
+                            format=",.2f"
+                        )
+                    ]
+                ).properties(
+                    height=350
+                ).interactive()
+
+                st.altair_chart(
+                    chart,
+                    use_container_width=True
                 )
+
+                # ANNUAL FINANCIAL RECORDS
+
+                st.subheader("Annual Growth Records")
 
                 st.dataframe(
-                    growth,
+                    df.round(2),
                     hide_index=True,
                     use_container_width=True
+                )
+
+                # CSV EXPORT
+
+                st.download_button(
+                    label="Download Growth Report (CSV)",
+                    data=df.to_csv(index=False),
+                    file_name="aegis_investment_growth.csv",
+                    mime="text/csv",
+                    on_click="ignore"
                 )
 
         except ValueError as error:
             st.error(str(error))
 
 
+# FOOTER
+
 st.divider()
+
 st.caption(
     "AEGIS is an educational financial research platform. "
     "Calculations are based on simplified financial models."
