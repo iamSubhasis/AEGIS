@@ -160,6 +160,30 @@ class TestFinance(unittest.TestCase):
         with self.assertRaises(ValueError):
             future_value(10**1000, 8, 5)
 
+    def test_validation_integer_overflow(self):
+        with self.assertRaises(ValueError):
+            validate_inputs(10**1000, 8, 5)
+
+    def test_growth_duration_limit(self):
+        with self.assertRaises(ValueError):
+            investment_growth(10000, 8, 1001)
+
+    def test_growth_duration_boundary(self):
+        growth = investment_growth(10000, 0, 1000)
+        self.assertEqual(len(growth), 1001)
+
+    def test_small_rate_future_value(self):
+        result = future_value(1e12, 1e-12, 100)
+        self.assertAlmostEqual(
+            result, 1000000000001.0, places=3
+        )
+
+    def test_small_rate_present_value(self):
+        result = present_value(1e12, 1e-12, 100)
+        self.assertAlmostEqual(
+            result, 999999999999.0, places=3
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
